@@ -100,7 +100,7 @@ public class BorrowRecordDao {
             throw new RuntimeException("新增借阅记录失败", e);
         }
     }
-
+     // 采纳Cline建议优化
     /**
      * 将结果集当前行映射为实体，避免重复代码。
      */
