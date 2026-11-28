@@ -13,7 +13,9 @@ import java.util.Properties;
  * 数据库工具类。
  *
  * 改进点：
- * 1. 连接参数从 db.properties 读取，不再硬编码账号密码（避免密码泄露到源码/仓库）。
+ * 1. 连接参数优先从环境变量读取（JDBC_URL / JDBC_USERNAME / JDBC_PASSWORD），
+ *    读不到再回退到 classpath 下的 db.properties。
+ *    这样在 Docker / 容器环境中可以通过环境变量注入密码，避免密码进入镜像或仓库。
  * 2. 使用 DriverManager 获取连接（教学项目足够）；生产环境建议替换为连接池（HikariCP / Druid）。
  * 3. 保留 close(...) 兼容旧代码，但新代码请优先使用 try-with-resources。
  */
@@ -31,25 +33,41 @@ public class DBUtil {
             throw new ExceptionInInitializerError("MySQL 驱动加载失败: " + e.getMessage());
         }
 
-        // 2. 从 classpath 下的 db.properties 读取连接配置
+        // 2. 从 classpath 下的 db.properties 读取连接配置（作为默认值兜底）
         Properties props = new Properties();
         try (InputStream in = DBUtil.class.getClassLoader().getResourceAsStream("db.properties")) {
-            if (in == null) {
-                throw new IllegalStateException("未找到 db.properties，请放在 src/main/resources 下");
+            if (in != null) {
+                props.load(in);
             }
-            props.load(in);
         } catch (IOException e) {
             throw new ExceptionInInitializerError("读取 db.properties 失败: " + e.getMessage());
         }
 
-        URL = props.getProperty("jdbc.url");
-        USER = props.getProperty("jdbc.username");
-        PASS = props.getProperty("jdbc.password");
+        // 3. 环境变量优先，未设置时回退到 db.properties
+        URL = firstNonBlank(System.getenv("JDBC_URL"), props.getProperty("jdbc.url"));
+        USER = firstNonBlank(System.getenv("JDBC_USERNAME"), props.getProperty("jdbc.username"));
+        PASS = firstNonBlank(System.getenv("JDBC_PASSWORD"), props.getProperty("jdbc.password"));
 
         if (URL == null || USER == null || PASS == null) {
-            throw new IllegalStateException("db.properties 缺少 jdbc.url / jdbc.username / jdbc.password");
+            throw new IllegalStateException(
+                    "缺少数据库连接配置：请设置环境变量 JDBC_URL/JDBC_USERNAME/JDBC_PASSWORD，"
+                            + "或在 db.properties 中配置 jdbc.url / jdbc.username / jdbc.password");
         }
     }
+
+    /**
+     * 返回第一个非空白字符串；都为空白时返回 null。
+     */
+    private static String firstNonBlank(String first, String second) {
+        if (first != null && !first.trim().isEmpty()) {
+            return first.trim();
+        }
+        if (second != null && !second.trim().isEmpty()) {
+            return second.trim();
+        }
+        return null;
+    }
+
 
     private DBUtil() {
         // 工具类禁止实例化

@@ -37,3 +37,9 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### 本地数据库配置（含真实密码，禁止提交）###
+src/main/resources/db.properties
+.env
+
+
