@@ -112,6 +112,6 @@ public class BorrowRecordDao {
         r.setBorrower(rs.getString("borrower"));
         r.setBorrowDate(rs.getTimestamp("borrow_date"));
         r.setCreateTime(rs.getTimestamp("create_time"));
-        return r;
+        return r;// 查询所有记录，使用分页机制防止内存溢出
     }
 }
