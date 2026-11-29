@@ -1,5 +1,6 @@
 # 多阶段构建：先用 Maven 打包 WAR，再放入 Tomcat 运行
 # 阶段一：构建
+# 基于Tomcat9运行环境
 FROM maven:3.9-eclipse-temurin-11 AS build
 WORKDIR /build
 # 先拷贝 pom 以利用依赖缓存
