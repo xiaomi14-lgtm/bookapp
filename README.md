@@ -32,3 +32,4 @@
 > - Windows / Mac（Docker Desktop）可直接用 `host.docker.internal`。
 > - Linux 已通过 `extra_hosts: host.docker.internal:host-gateway` 兼容。
 > - 若 MySQL 只监听 `127.0.0.1`，容器将无法访问，需让 MySQL 监听 `0.0.0.0` 或 `bind-address = 0.0.0.0`。
+    本项目基于 JavaEE8 (javax.*) + Tomcat9 + MySQL8 开发
