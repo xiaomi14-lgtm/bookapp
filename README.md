@@ -33,3 +33,5 @@
 > - Linux 已通过 `extra_hosts: host.docker.internal:host-gateway` 兼容。
 > - 若 MySQL 只监听 `127.0.0.1`，容器将无法访问，需让 MySQL 监听 `0.0.0.0` 或 `bind-address = 0.0.0.0`。
     本项目基于 JavaEE8 (javax.*) + Tomcat9 + MySQL8 开发
+> - ## 配对部署验证
+本项目已由搭档 [输入你搭档的姓名] 在 Windows 11 + Docker 环境中成功独立部署。
